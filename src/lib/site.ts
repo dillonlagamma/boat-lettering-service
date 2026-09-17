@@ -10,8 +10,8 @@ export const site = {
   years: 39,
   phone: "954-270-0103",
   phoneHref: "tel:9542700103",
-  email: "boatlettering1@yahoo.com",
-  emailHref: "mailto:boatlettering1@yahoo.com",
+  email: "boatlettering1@gmail.com",
+  emailHref: "mailto:boatlettering1@gmail.com",
   url: "https://www.boatletteringservice.com",
   description:
     "Serving South Florida's boat owners since 1987. Full-service shop for boat names, graphics, decals, signs, vinyl wraps, and striping. A boater for boat owners — we install locally or ship nationwide, including Long Island.",

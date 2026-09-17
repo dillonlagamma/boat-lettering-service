@@ -22,7 +22,7 @@ Old `.html` URLs redirect to these routes.
 
 ## Forms
 
-Copy `.env.example` to `.env.local` and add a [Web3Forms](https://web3forms.com/) key to email `boatlettering1@yahoo.com`. Without a key, submit opens a prefilled email.
+Forms email `boatlettering1@gmail.com` through FormSubmit. Optionally copy `.env.example` to `.env.local` and add a [Web3Forms](https://web3forms.com/) key if you want to switch providers.
 
 ## Brand files
 
