@@ -7,6 +7,7 @@ import {
   formatRegistration,
   letteringFonts,
 } from "@/lib/fonts";
+import { inquirySendError, submitInquiry } from "@/lib/inquiry";
 import { previewBackgrounds, vinylColors } from "@/lib/site";
 
 const tabs = [
@@ -128,49 +129,43 @@ export function LetteringDesigner() {
     const form = new FormData(event.currentTarget);
 
     try {
-      const response = await fetch("/api/inquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          kind: "design",
-          name: String(form.get("name") ?? ""),
-          email: String(form.get("email") ?? ""),
-          phone: String(form.get("phone") ?? ""),
-          message: String(form.get("notes") ?? ""),
-          fields: {
-            boatName,
-            hailingPort,
-            registrationMode,
-            font: font.name,
-            bold,
-            italic,
-            spacing,
-            align,
-            color: color.name,
-            outline: outline ? outlineColor.name : "none",
-            shadow: shadow ? shadowColor.name : "none",
-            arch,
-            dome,
-            graphicNote,
-            heightIn,
-            widthIn,
-            portHeightIn,
-            vinyl:
-              vinyl === "premium"
-                ? "Premium marine"
-                : vinyl === "hightack"
-                  ? "High tack"
-                  : "Standard",
-            quantity,
-            fulfillment: fulfillment === "install" ? "South Florida install" : "Ship DIY",
-          },
-        }),
+      await submitInquiry({
+        kind: "design",
+        name: String(form.get("name") ?? ""),
+        email: String(form.get("email") ?? ""),
+        phone: String(form.get("phone") ?? ""),
+        message: String(form.get("notes") ?? ""),
+        fields: {
+          boatName,
+          hailingPort,
+          registrationMode,
+          font: font.name,
+          bold,
+          italic,
+          spacing,
+          align,
+          color: color.name,
+          outline: outline ? outlineColor.name : "none",
+          shadow: shadow ? shadowColor.name : "none",
+          arch,
+          dome,
+          graphicNote,
+          heightIn,
+          widthIn,
+          portHeightIn,
+          vinyl:
+            vinyl === "premium"
+              ? "Premium marine"
+              : vinyl === "hightack"
+                ? "High tack"
+                : "Standard",
+          quantity,
+          fulfillment: fulfillment === "install" ? "South Florida install" : "Ship DIY",
+        },
       });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error ?? "Request failed");
       setStatus("sent");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : inquirySendError);
       setStatus("error");
     }
   }

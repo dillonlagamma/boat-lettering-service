@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { inquirySendError, submitInquiry } from "@/lib/inquiry";
 
 export function QuoteForm({ variant = "light" }: { variant?: "light" | "hero" }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -17,22 +18,16 @@ export function QuoteForm({ variant = "light" }: { variant?: "light" | "hero" })
     const last = String(form.get("last") ?? "");
 
     try {
-      const response = await fetch("/api/inquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          kind: "quote",
-          name: `${first} ${last}`.trim(),
-          email: String(form.get("email") ?? ""),
-          message: String(form.get("message") ?? ""),
-        }),
+      await submitInquiry({
+        kind: "quote",
+        name: `${first} ${last}`.trim(),
+        email: String(form.get("email") ?? ""),
+        message: String(form.get("message") ?? ""),
       });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error ?? "Request failed");
       setStatus("sent");
       event.currentTarget.reset();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : inquirySendError);
       setStatus("error");
     }
   }

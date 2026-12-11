@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { inquirySendError, submitInquiry } from "@/lib/inquiry";
 import { previewBackgrounds, stripeSizes, vinylColors } from "@/lib/site";
 
 const hullColors = previewBackgrounds.filter((item) => item.id !== "transparent");
@@ -152,28 +153,22 @@ export function StripingForm() {
     const form = new FormData(event.currentTarget);
 
     try {
-      const response = await fetch("/api/inquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          kind: "striping",
-          name: String(form.get("name") ?? ""),
-          email: String(form.get("email") ?? ""),
-          phone: String(form.get("phone") ?? ""),
-          message: String(form.get("notes") ?? ""),
-          fields: {
-            color: selectedColor.name,
-            size: selectedSize.label,
-            quantity: qty,
-            length: "150 ft per roll",
-          },
-        }),
+      await submitInquiry({
+        kind: "striping",
+        name: String(form.get("name") ?? ""),
+        email: String(form.get("email") ?? ""),
+        phone: String(form.get("phone") ?? ""),
+        message: String(form.get("notes") ?? ""),
+        fields: {
+          color: selectedColor.name,
+          size: selectedSize.label,
+          quantity: qty,
+          length: "150 ft per roll",
+        },
       });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error ?? "Request failed");
       setStatus("sent");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : inquirySendError);
       setStatus("error");
     }
   }

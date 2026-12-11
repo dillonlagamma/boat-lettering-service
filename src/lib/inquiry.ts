@@ -97,3 +97,29 @@ export function buildInquiryEmail(payload: InquiryPayload) {
     body,
   };
 }
+
+export const inquirySendError = `Could not send the request. Please email ${site.email} or call ${site.phone}.`;
+
+async function readJsonBody(response: Response) {
+  const type = response.headers.get("content-type") ?? "";
+  if (!type.includes("application/json")) return null;
+
+  try {
+    return (await response.json()) as { ok?: boolean; error?: string };
+  } catch {
+    return null;
+  }
+}
+
+export async function submitInquiry(payload: InquiryPayload) {
+  const response = await fetch("/api/inquiry", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await readJsonBody(response);
+
+  if (!response.ok || !data?.ok) {
+    throw new Error(data?.error || inquirySendError);
+  }
+}

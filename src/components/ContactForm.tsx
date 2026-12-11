@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { InquiryKind } from "@/lib/inquiry";
+import { inquirySendError, submitInquiry, type InquiryKind } from "@/lib/inquiry";
 
 const services = [
   "Boat name",
@@ -36,17 +36,11 @@ export function ContactForm() {
     };
 
     try {
-      const response = await fetch("/api/inquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error ?? "Request failed");
+      await submitInquiry(payload);
       setStatus("sent");
       event.currentTarget.reset();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : inquirySendError);
       setStatus("error");
     }
   }
