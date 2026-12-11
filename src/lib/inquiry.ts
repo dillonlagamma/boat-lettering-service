@@ -100,18 +100,53 @@ export function buildInquiryEmail(payload: InquiryPayload) {
 
 export const inquirySendError = `Could not send the request. Please email ${site.email} or call ${site.phone}.`;
 
+function isSuccess(value: string | boolean | undefined) {
+  return value === true || value === "true";
+}
+
 async function readJsonBody(response: Response) {
   const type = response.headers.get("content-type") ?? "";
   if (!type.includes("application/json")) return null;
 
   try {
-    return (await response.json()) as { ok?: boolean; error?: string };
+    return (await response.json()) as {
+      ok?: boolean;
+      success?: string | boolean;
+      error?: string;
+    };
   } catch {
     return null;
   }
 }
 
+async function sendViaWeb3Forms(payload: InquiryPayload) {
+  const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+  if (!accessKey) return false;
+
+  const email = buildInquiryEmail(payload);
+  const response = await fetch("https://api.web3forms.com/submit", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      access_key: accessKey,
+      subject: email.subject,
+      from_name: `${payload.name} via ${site.name}`,
+      name: payload.name,
+      email: payload.email,
+      replyto: payload.email,
+      message: email.body,
+    }),
+  });
+  const data = await readJsonBody(response);
+  return isSuccess(data?.success);
+}
+
 export async function submitInquiry(payload: InquiryPayload) {
+  if (await sendViaWeb3Forms(payload)) return;
+
   const response = await fetch("/api/inquiry", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

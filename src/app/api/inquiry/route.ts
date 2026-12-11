@@ -14,38 +14,10 @@ async function readJson(response: Response) {
   if (!type.includes("application/json")) return null;
 
   try {
-    return (await response.json()) as { success?: string | boolean; message?: string };
+    return (await response.json()) as { success?: string | boolean };
   } catch {
     return null;
   }
-}
-
-function isSuccess(value: string | boolean | undefined) {
-  return value === true || value === "true";
-}
-
-async function sendViaWeb3Forms(
-  accessKey: string,
-  payload: InquiryPayload,
-  email: ReturnType<typeof buildInquiryEmail>,
-) {
-  const response = await fetch("https://api.web3forms.com/submit", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      access_key: accessKey,
-      to: email.to,
-      subject: email.subject,
-      from_name: `${payload.name} via ${site.name}`,
-      email: payload.email,
-      replyto: payload.email,
-      message: email.body,
-    }),
-  });
-
-  const data = await readJson(response);
-  if (data) return isSuccess(data.success);
-  return response.ok;
 }
 
 async function sendViaFormSubmit(
@@ -74,7 +46,7 @@ async function sendViaFormSubmit(
   });
 
   const data = await readJson(response);
-  return isSuccess(data?.success);
+  return data?.success === true || data?.success === "true";
 }
 
 export async function POST(request: Request) {
@@ -91,10 +63,7 @@ export async function POST(request: Request) {
     }
 
     const email = buildInquiryEmail(payload);
-    const accessKey = process.env.WEB3FORMS_ACCESS_KEY;
-    const sent = accessKey
-      ? await sendViaWeb3Forms(accessKey, payload, email)
-      : await sendViaFormSubmit(requestOrigin(request), payload, email);
+    const sent = await sendViaFormSubmit(requestOrigin(request), payload, email);
 
     if (!sent) {
       return NextResponse.json({ error: inquirySendError }, { status: 502 });
