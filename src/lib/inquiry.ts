@@ -105,9 +105,6 @@ function isSuccess(value: string | boolean | undefined) {
 }
 
 async function readJsonBody(response: Response) {
-  const type = response.headers.get("content-type") ?? "";
-  if (!type.includes("application/json")) return null;
-
   try {
     return (await response.json()) as {
       ok?: boolean;

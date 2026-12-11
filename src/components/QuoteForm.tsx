@@ -25,7 +25,6 @@ export function QuoteForm({ variant = "light" }: { variant?: "light" | "hero" })
         message: String(form.get("message") ?? ""),
       });
       setStatus("sent");
-      event.currentTarget.reset();
     } catch (err) {
       setError(err instanceof Error ? err.message : inquirySendError);
       setStatus("error");

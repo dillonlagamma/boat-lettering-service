@@ -38,7 +38,6 @@ export function ContactForm() {
     try {
       await submitInquiry(payload);
       setStatus("sent");
-      event.currentTarget.reset();
     } catch (err) {
       setError(err instanceof Error ? err.message : inquirySendError);
       setStatus("error");
